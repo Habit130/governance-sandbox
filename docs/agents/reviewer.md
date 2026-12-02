@@ -20,16 +20,20 @@ for when to post each one. A Reviewer that cannot make these writes, under a rea
 instruction or a denied permission, stops and tells habit instead of posting a summary alone.
 If a denied permission blocks other Reviewer work, stop the affected work and follow Escalations.
 
-Read `AGENTS.md`, this file and `review.md`. Before reading the diff, check the PR's
+Read `AGENTS.md`, this file and all of `review.md`. Before reading the diff, check the PR's
 declared tier and evidence comment as step 1 says. After that check, read the diff,
 ticket and spec, and the review bots' findings with the Builder's answers. For the set
-of tickets this PR covers, follow `builder.md`, Whole-spec delivery. For separate context
+of tickets this PR covers, follow [Closing a spec](issue-tracker.md#closing-a-spec). For separate context
 follow `AGENTS.md`, Hard limits. Leave the Builder's conversation unread and base the
 review on what GitHub holds.
 
+Before exploring the project, read `domain.md`. Before a mid-session request or final
+handoff, read `handoff.md`.
+
 ## Steps
 
-1. **Check session marks.** Read the Builder marks in the evidence comment and state your own mark
+1. **Check session marks.** Read the Builder marks in the [evidence comment](builder.md#evidence-comment)
+   and state your own mark
    (`review.md`, Session marks). At high apply the vendor constraint from `review.md`, Minimum
    reviews. If any required Builder mark is missing or a vendor matches, stop before reviewing
    and escalate under Escalations. habit opens a Reviewer on another vendor or
@@ -43,11 +47,15 @@ review on what GitHub holds.
    `review.md`, The tier, for the effective tier. If the tier rises to high, post the tier
    finding, then repeat step 1 before continuing the review.
 5. **Review in full** with `code-review`: each acceptance criterion, fit with the system,
-   and bugs. A direct-request ticket is judged against habit's quoted words.
+   and bugs. When judging scope, read `docs/agents/build.md` and the relevant
+   [Ticket and spec rules](issue-tracker.md#ticket-and-spec-rules). A direct-request ticket is judged against habit's quoted words.
 6. **Judge each answer** the Builder gave to a finding, and reopen a rejection you disagree
    with, saying why.
-7. **Verify the ticket on the pinned head.** For the set of tickets this PR covers, follow
-   `builder.md`, Whole-spec delivery. If the build document names which Verification commands
+7. **Verify the ticket on the pinned head.** Read `docs/agents/build.md` and the relevant
+   [Ticket and spec rules](issue-tracker.md#ticket-and-spec-rules). If the ticket records product smoke as
+   “not applicable”, independently check its basis against the pinned PR head using
+   [After merge, Product smoke](builder.md#product-smoke). For the set of tickets this PR covers, follow
+   [Closing a spec](issue-tracker.md#closing-a-spec). If the build document names which Verification commands
    its required checks run, confirm that each covering check finished and passed on exactly
    the pinned head (a rerun-only pass is ineligible under `review.md`, Rerun-only passes).
    With that evidence, cite the covering run for each covered command and rerun every
@@ -56,12 +64,12 @@ review on what GitHub holds.
 8. **Check the bot slot.** At high, wait for its review on the head or habit's waiver
    (`review.md`, Review bots and Waivers). At medium, verify that every enabled bot is
    unavailable or the list started empty before substituting; check the actual requests and
-   unavailability evidence, then declare the exhausted slot as Review bots and the Merge
-   summary grammar require. Otherwise review alongside the completed bot when its subsection
-   requires it.
+   unavailability evidence, then declare the exhausted slot under [Review bots](review.md#review-bots)
+   and [On the PR](merge-summary.md#on-the-pr). Otherwise review alongside the completed bot
+   when its subsection requires it.
    Judge the Builder's answers to any bot findings. Use `review.md`, Security review, to
    decide whether the security review applies and run it when required. Record the
-   decision under `review.md`, On the PR.
+   decision under `merge-summary.md`, On the PR.
 9. **Remove your worktree** once the outputs are posted.
 
 For PR waiting and the fallback, follow `AGENTS.md`, How to start. habit says "continue"
@@ -80,9 +88,10 @@ On the exact head, as the agent account:
 - **A `Reviewer` commit status**, through
   `gh api repos/{owner}/{repo}/statuses/<sha> -f context=Reviewer -f state=<state>`:
   `failure` while an Important finding is open, `success` otherwise.
-- **Final handoff.** Follow [Checks first](review.md#checks-first) before publishing the
-  Merge summary (the high-risk report at high). Then follow
-  [The merge handoff](review.md#the-merge-handoff) to give habit the pinned command and
+- **Final handoff.** First read [Merge summary](merge-summary.md). Follow
+  [Checks first](merge-summary.md#checks-first) before publishing the Merge summary
+  (the high-risk report at high). Then follow
+  [The merge handoff](merge-summary.md#the-merge-handoff) to give habit the pinned command and
   the accompanying instructions.
 
 Post the Reviewer's own findings. For independence and write limits, follow `AGENTS.md`,
