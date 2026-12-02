@@ -2,9 +2,136 @@
 
 # Builder
 
-The Builder's workflow and escalations. `AGENTS.md` holds the hard limits and how to talk
-to habit, and `review.md` how the review rules apply; this file points there. These steps
-replace the published `implement` skill's.
+These steps replace the published `implement` skill's. For a direct request, results-comment
+ticket, whole-spec delivery, takeover, pure revert or outside PR, read its section before the
+normal steps.
+
+Before exploring the project, read `domain.md`. Before a mid-session request or final
+handoff, read `handoff.md`.
+
+## Steps
+
+1. **Read** `AGENTS.md`, this file, all of `review.md`,
+   [Ticket and spec rules](issue-tracker.md#ticket-and-spec-rules),
+   `docs/agents/build.md`, the ticket and its spec if it has one.
+2. **Claim** under `issue-tracker.md`, Tickets.
+   For a results-comment ticket, continue with Results-comment tickets below and stop
+   these steps here. The remaining steps are for PR delivery.
+3. **Worktree**: your own, on a new branch from the latest `origin` default branch:
+   `git fetch origin`, then
+   `git worktree add -b <branch> <path> origin/<default branch>`.
+4. **Implement** with `tdd` and the skills the ticket names; for a bug, `diagnosing-bugs`.
+   While working, run only focused tests for the change.
+5. **Commit** in English Conventional Commits. End neither a commit title nor the PR title
+   with a ticket number: GitHub adds the PR number when squashing. The PR body still closes
+   the ticket, or names the spec or map for a Planner's docs PR. A title's reference to
+   another item follows `issue-tracker.md`, Issue and PR references. Keep an original title
+   quoted in a revert title unchanged.
+6. **Self-verify**. Before the first push and every later push (fixes and syncs included),
+   run the full Verification once on the committed head. If it fails, fix the failure,
+   commit and repeat on the new head. After it passes, start a subagent
+   under `review.md`, Subagents with no conversation context. Its task: run `code-review`
+   on the committed diff against its merge-base with the default branch, with the ticket
+   as the spec (for a whole-spec delivery, the spec and every ticket) and `AGENTS.md`'s
+   Code Review Rules as the standards, and classify the tier on its own. Deal with its
+   findings before the PR opens, and take its tier when it is higher.
+7. **Open the PR**: push, title the PR as step 5 says, then fill
+   `.github/PULL_REQUEST_TEMPLATE.md`, which wins over `pr`'s shape, writing Summary and
+   Merge Danger with `pr`, and the `Risk:` line (`review.md`, The tier). Post the evidence
+   comment under [Evidence comment](#evidence-comment). For pushes to an existing PR, follow
+   `review.md`, Rounds, and Syncing and waiting below.
+8. **Review**: from medium, fill the bot slot under `review.md`, Review bots, on every head
+   that needs one. Answer findings and run rounds under `review.md`.
+9. **Hand over**: For the cause issue and merge condition, see `review.md`, Rerun-only passes.
+   If you need to file the issue, open it as `needs-triage` and name the check, the failed run
+   and how it ended. Record the pass and its issue in the evidence comment. Then, at high
+   unless habit waived the Reviewer, or at medium when a Reviewer is required
+   (`review.md`, Review bots and Waivers),
+   hand habit the Reviewer handoff below and wait on the PR. Use the writer selected in
+   `review.md`, Merge summary. If selected, first read [Merge summary](merge-summary.md).
+
+## After merge
+
+This section applies to PR delivery.
+
+- At medium and high, wait for the PR to merge. At medium, a Builder that cannot wait
+  leaves its worktree, and nobody nudges it.
+- At high, when its permitted in-session wait returns, the original Builder must read the
+  intended repository and PR number on GitHub. For a PR closed without merge, an unrelated
+  event or a mismatched identity, report the discrepancy and stop.
+  - If the PR is open, check the current head for findings awaiting a required Builder
+    answer. Include Nits even when the `Reviewer` status is successful.
+    - For each missing answer, follow [Answering findings](review.md#answering-findings).
+      After a repair push, follow [Rounds](review.md#rounds) on the new head.
+    - When every required answer is present on the current head, resume the merge wait
+      where supported without replying again.
+  - If GitHub shows a merge, confirm that habit merged it into the intended default
+    branch, the full PR head SHA at merge matches the reviewed head pinned for habit,
+    and GitHub identifies the resulting squash commit. Only then begin verification
+    without another message from habit.
+- If that wait is unsupported or interrupted, or the GitHub read is inconclusive,
+  say what evidence is pending, keep your worktree and stop. To resume,
+  habit may say “继续” (continue) in the original Builder chat. On return, repeat the
+  same GitHub checks, including the open-PR branch. Other sessions leave that chat and
+  its worktree alone. Never ask habit to return just for cleanup.
+- The after-merge report is a final handoff (`handoff.md`). It reports this delivery only;
+  what is dispatched next is the Planner's dispatch plan. When the dispatch plan gave a
+  difficulty and the actual difficulty differed, say so in one sentence. Otherwise omit
+  the difficulty.
+- Before any after-merge report, reread from GitHub, for the PR's exact head at merge: each
+  required review's result, the Comment review and `Reviewer` status when a Reviewer ran,
+  and the Merge summary. Report only what that reading shows. If required evidence is
+  missing, report the gap and escalate.
+- After the confirmed merge and any required product checks, remove your worktree.
+
+### Product smoke
+
+**Runnable product** means anything the repository can build, run, test, publish or deploy.
+Examples include a page that opens directly, helper scripts, an empty project skeleton,
+and build or deployment configuration. Treat a submodule and any unclear or unreadable
+content as runnable. Exclude harness configuration and the governance scripts and workflows
+the generator wrote. A README, agent instructions and Git configuration alone have no runnable
+product. Documents, images or notes alone can stay that way indefinitely if they have no
+build or publishing step. Missing CI, run instructions or test commands do not establish this.
+
+**Before merge.** At every tier, use default-branch product build or test CI when it exists.
+Without that CI, state its absence. Below high, run any smoke the ticket requires. At high
+the ticket writer (the Builder for a direct request) records the choice before work.
+
+- At high without product CI, choose an executable local smoke in advance for a runnable product.
+- Without product CI, the high ticket may document an exception. Record “not applicable”
+  only if there was no runnable product before the change and it adds none. List the contents
+  by category and explain why none can run. If a product is discovered
+  before merge, follow Escalations, The ticket must change, before continuing.
+- At every tier, the first PR to add a runnable product records working run and check
+  commands in the build document, replacing the no-product line if present. Adding CI is
+  optional. At high without product CI, its ticket chooses a local smoke in advance.
+
+**Choosing a local smoke.** Every smoke, including one habit names, must build, run or test
+the product and obey the repository’s command prohibitions. With no existing check command,
+propose a specific command, its prerequisites and success criterion. Explain in Chinese what
+it proves and what it leaves untested, and get habit’s confirmation. If no command can be
+proposed, stop and say what is missing. A document or governance comparison may run
+separately and does not count as product smoke.
+
+**After merge.** Choosing a smoke does not establish a pass. Check the actual squash commit.
+Run any additional smoke the ticket requires.
+
+- If the ticket recorded “not applicable”, inspect that commit again. If there is still no
+  runnable product, record “not applicable”, never “passed”. If a product has arrived, require
+  its default-branch product CI to pass on that commit. Without that CI, propose a local smoke,
+  get habit’s confirmation and run it on that commit.
+- For other tickets, require the qualifying CI run to pass on the squash commit. In its
+  absence, run the predetermined local smoke there. Below high, if neither applies, report
+  the absence of product CI.
+- A failing product CI run is failed smoke. Governance audits (the gate and Merge watch), PR CI
+  and a Release dispatch cannot verify the product. If required smoke fails or cannot run,
+  record the result, escalate and leave delivery incomplete. A red default-branch run also gets
+  a miss record (`issue-tracker.md`), then a ticket or a revert.
+- At high, hand over the owner script when called for or request a one-way-door step only
+  after required smoke passes or the squash check confirms “not applicable”. Ask habit
+  for the go-ahead one step at a time, saying what it does and whether it can be undone. When
+  no product smoke ran, say so in the request.
 
 ## A direct request
 
@@ -14,32 +141,22 @@ no difficulty: its session is already running.
 - Clarify a vague request with `grilling`.
 - Open an issue quoting habit's request and every clarifying question and answer verbatim,
   with acceptance criteria that go no further than habit's words, and the Verification the
-  change needs. Build it as your ticket.
+  change needs. For a high ticket’s product smoke, follow [After merge, Product smoke](#product-smoke).
+  Build it as your ticket.
 - Work that needs more than one session, a spec or further decisions: hand habit a start
   request for a Planner instead, and stop. A fresh Builder builds what the Planner produces.
 
 ## Results-comment tickets
 
-A ticket whose body carries the exact line `Delivery: results comment, no PR` is a
-results-comment ticket. habit approves this delivery by approving the ticket; there is no
-separate label or approval record. A ticket without the line follows the PR steps below.
-A Builder cannot choose this delivery: adding the line to a frozen ticket requires habit's
-recorded agreement (Escalations, The ticket must change). Direct requests use the PR path.
+Apply [Results-comment delivery](issue-tracker.md#results-comment-delivery). After reading
+and claiming (steps 1 and 2), execute the ticket and run its Verification. If it cannot
+complete, follow Escalations.
 
-The work changes no tracked repository file, creates no branch and pushes nothing. Working
-files stay in ignored local paths or on the tracker. If a repository change becomes
-necessary, stop and escalate as "the ticket must change"; habit decides on a separate
-PR-delivered ticket. No tier, review, evidence comment, Merge summary or after-merge step
-applies to a results-comment ticket.
-
-After reading and claiming (steps 1 and 2), execute the ticket and run its Verification.
-Completion requires passing Verification and every acceptance criterion met. Otherwise,
-leave the ticket open and stop under Escalations for habit's decision.
 On completion, post one English results comment answering each acceptance criterion, naming the
 verification run and its result, and stating what was not done. The Secrets rules and the
 ticket's limits on what may leave the machine bind that comment. Then close the ticket as
-completed and see Closing a spec for its parent. Give habit a Chinese summary in the
-terminal, as a final handoff (`handoff.md`). Apply the completion-difficulty rule in After merge.
+completed and follow [Closing a spec](issue-tracker.md#closing-a-spec) for its parent.
+Give habit a Chinese summary in the terminal, as a final handoff (`handoff.md`). Apply the completion-difficulty rule in After merge.
 
 This is Builder execution work, separate from the Planner's wayfinder tickets.
 
@@ -48,57 +165,72 @@ This is Builder execution work, separate from the Planner's wayfinder tickets.
 A spec habit approved for whole-spec delivery (`planner.md`, Delivery shape) is one
 delivery. Use the canonical whole-spec start instruction in `AGENTS.md`, How to start.
 
-The Steps below apply to it as to a ticket, with these differences:
+The Steps above apply to it as to a ticket, with these differences:
 
 - **Claim** under `issue-tracker.md`, Tickets.
 - **Build** with `implement-spec`: subagents build the tickets, each in its own worktree, in
   the Builder's role, which its task names. Their work merges onto one integration branch,
   the Builder's own branch from step 3, and only that branch is pushed.
-- **One PR** closes the spec and its tickets, with a `Closes` line for each. Its tier is the
+- **One PR**: apply [Closing a spec](issue-tracker.md#closing-a-spec). Its tier is the
   highest tier any part reaches.
 - Each subagent runs only its ticket's focused tests. On each committed integration head,
   run the union of all tickets' Verification commands, each distinct command once.
-  Self-verification, the evidence comment and every review cover that one PR, against the
-  spec and every ticket.
+  Self-verification, the evidence comment and every review cover that one PR. Use the
+  scope in [Closing a spec](issue-tracker.md#closing-a-spec).
 - The PR opens at step 7, after self-verification, never earlier as a draft. Where
   `implement-spec` says otherwise, this section wins.
-- Each ticket stays frozen (Escalations, The ticket must change). Anything the dispatch
-  plan didn't foresee, such as a ticket that should split off, goes back to the Planner
+- For each ticket, follow [Changing a published ticket](issue-tracker.md#changing-a-published-ticket).
+  Anything the dispatch plan didn't foresee, such as a ticket that should split off, goes back to the Planner
   (`handoff.md`).
 
-## Steps
+## Takeover
 
-1. **Read** `AGENTS.md`, this file, `review.md`, the ticket and its spec, and
-   `docs/agents/build.md`.
-2. **Claim** under `issue-tracker.md`, Tickets.
-   For a results-comment ticket, continue with Results-comment tickets above and stop
-   these steps here. The remaining steps are for PR delivery.
-3. **Worktree**: your own, on a new branch from the latest `origin` default branch:
-   `git fetch origin`, then
-   `git worktree add -b <branch> <path> origin/<default branch>`.
-4. **Implement** with `tdd` and the skills the ticket names; for a bug, `diagnosing-bugs`.
-   While working, run only focused tests for the change.
-5. **Commit** in English Conventional Commits.
-6. **Self-verify**. Before the first push and every later push (fixes and syncs included),
-   run the full Verification once on the committed head. If it fails, fix the failure,
-   commit and repeat on the new head. After it passes, start a subagent
-   under `review.md`, Subagents with no conversation context. Its task: run `code-review`
-   on the committed diff against its merge-base with the default branch, with the ticket
-   as the spec (for a whole-spec delivery, the spec and every ticket) and `AGENTS.md`'s
-   Code Review Rules as the standards, and classify the tier on its own. Deal with its
-   findings before the PR opens, and take its tier when it is higher.
-7. **Open the PR**: push, then fill `.github/PULL_REQUEST_TEMPLATE.md`, which wins over
-   `pr`'s shape, writing Summary and Merge Danger with `pr`, and the `Risk:` line
-   (`review.md`, The tier). Post the evidence comment under `review.md`, Evidence comment.
-   For pushes to an existing PR, follow `review.md`, Rounds, and Syncing and waiting below.
-8. **Review**: from medium, fill the bot slot under `review.md`, Review bots, on every head
-   that needs one. Answer findings and run rounds under `review.md`.
-9. **Hand over**: For the cause issue and merge condition, see `review.md`, Rerun-only passes.
-   If you need to file the issue, open it as `needs-triage` and name the check, the failed run
-   and how it ended. Record the pass and its issue in the evidence comment. Then, at high
-   or at medium when a Reviewer is required (`review.md`, Review bots),
-   hand habit the Reviewer handoff below and wait on the PR. Use the writer selected in
-   `review.md`, Merge summary.
+A new Builder session may take over an open PR. The ticket, the PR and their comments are
+the whole handoff: assign yourself, check the PR's branch out in your own worktree, and
+continue from the step the PR has reached.
+
+The taking-over Builder adds its own mark to the evidence comment and keeps the earlier
+ones (`review.md`, Session marks). When an earlier Builder that pushed left no mark, it
+asks habit and records the answer with `(as habit said)`.
+
+## Pure reverts
+
+- A pure revert exactly undoes one merged PR's squash commit on the default branch. Build
+  it with `git revert` of that commit on a fresh branch, and name the commit's full SHA in
+  the body's `Reverts:` line, where the PR template's comment says.
+- The gate confirms a pure revert only when the commit landed under governance, its parent
+  holding the governance record, the revert's recomputed tree equals yours, and GitHub shows
+  a PR merged into the default branch whose squash commit it is. Once confirmed, it takes the
+  low path, even on sensitive paths. When GitHub shows no such PR or can't be read, the revert
+  is unconfirmed and tiered as usual; that alone never fails the gate.
+- A revert follows the same issue rules as any other change.
+- A revert without a `Reverts:` line: open a miss record for the reverted PR when you open
+  yours.
+
+## Outside PRs
+
+A PR by anyone but the repository owner or the agent account fails the governance gate.
+When habit dispatches you to re-land one, rebuild the change on your own branch with its
+author credited as co-author, at medium or higher, and once your PR is open, close the
+original with a link to it.
+
+## Evidence comment
+
+One PR comment by the Builder, bound to the head it names and updated on every new head:
+
+- the head's full SHA;
+- every session mark of every Builder session that pushed a commit to the PR, at every tier,
+  kept on every head's update ([Session marks](review.md#session-marks));
+- each distinct Verification command and its result from the Builder's full run on this head;
+- for a pure Upgrade, both facts in [the tier definition](review.md#the-tier);
+- for a required check that passed after a repair on this head, the failed run, the
+  repair and why it fixes that check's failure;
+- each required check's rerun-only pass on this head, with the failed run and the cause's open
+  issue, or an explicit statement that there were none;
+- the self-verification subagent's finding count, and how each finding was handled;
+- each bot slot's state on this head, in the [Merge summary’s words](merge-summary.md#on-the-pr), and each waiver's link;
+- whether habit requested the optional Codex security review and what it posted;
+- `pr`'s before-and-after evidence.
 
 ## The Reviewer handoff
 
@@ -143,8 +275,8 @@ PR or has stopped, and give the applicable return instruction (After merge).
 Stop the affected work. For the escalation message, follow `handoff.md`, Three kinds
 of message. Use the affected PR or ticket.
 
-- **The ticket must change.** A published ticket is frozen. Propose the change on the
-  ticket, and edit it only after habit's agreement is recorded there.
+- **The ticket must change.** Stop the affected work and escalate on the ticket. Follow
+  [Changing a published ticket](issue-tracker.md#changing-a-published-ticket).
 - **An unforeseen high**: the change turns out high, and the ticket's Risk notes didn't
   foresee it.
 - **The round cap** (`review.md`, Rounds).
@@ -164,96 +296,6 @@ of message. Use the affected PR or ticket.
 
 Before relying on an Actions secret the ticket names, confirm it exists by name with
 `gh secret list`, which shows names only. For the owner action follow `AGENTS.md`, Secrets.
-
-## After merge
-
-This section applies to PR delivery.
-
-- `Closes` in the delivering PR closes the ticket when habit merges it into the default
-  branch. That merge is the completion record.
-- At medium and high, wait for the PR to merge. At medium, a Builder that cannot wait
-  leaves its worktree, and nobody nudges it.
-- At high, when its permitted in-session wait returns, the original Builder must read the
-  intended repository and PR number on GitHub. For a PR closed without merge, an unrelated
-  event or a mismatched identity, report the discrepancy and stop.
-  - If the PR is open, check the current head for findings awaiting a required Builder
-    answer. Include Nits even when the `Reviewer` status is successful.
-    - For each missing answer, follow [Answering findings](review.md#answering-findings).
-      After a repair push, follow [Rounds](review.md#rounds) on the new head.
-    - When every required answer is present on the current head, resume the merge wait
-      where supported without replying again.
-  - If GitHub shows a merge, confirm that habit merged it into the intended default
-    branch, the full PR head SHA at merge matches the reviewed head pinned for habit,
-    and GitHub identifies the resulting squash commit. Only then begin verification
-    without another message from habit.
-- If that wait is unsupported or interrupted, or the GitHub read is inconclusive,
-  say what evidence is pending, keep your worktree and stop. To resume,
-  habit may say “继续” (continue) in the original Builder chat. On return, repeat the
-  same GitHub checks, including the open-PR branch. Other sessions leave that chat and
-  its worktree alone. Never ask habit to return just for cleanup.
-- The after-merge report is a final handoff (`handoff.md`). It reports this delivery only;
-  what is dispatched next is the Planner's dispatch plan. When the dispatch plan gave a
-  difficulty and the actual difficulty differed, say so in one sentence. Otherwise omit
-  the difficulty.
-- Before any after-merge report, reread from GitHub, for the PR's exact head at merge: each
-  required review's result, the Comment review and `Reviewer` status when a Reviewer ran,
-  and the Merge summary. Report only what that reading shows. If required evidence is
-  missing, report the gap and escalate.
-- **Product smoke** verifies the resulting squash commit. When default-branch product build or
-  test CI exists, confirm its run for that commit passes. Otherwise state its absence; a
-  high-risk ticket must have predetermined an executable local smoke, which runs on that
-  exact commit. Also run any additional smoke the ticket requires.
-- Governance audits (the gate and Merge watch), PR CI and a Release dispatch are not product
-  smoke. A failing or unavailable required smoke leaves delivery incomplete: record the
-  result and escalate. A red default-branch run also gets a miss record (`issue-tracker.md`),
-  then a ticket or a revert.
-- After the confirmed merge, remove your worktree once any local smoke that needs it is done.
-- At high, after product smoke passes, ask habit's
-  go-ahead for each one-way-door step, one at a time, saying what it does and whether it can
-  be undone.
-
-## Closing a spec
-
-- After closing a results-comment ticket, close its spec if that ticket was its last
-  open sub-issue.
-- A whole-spec PR closes the spec and its tickets (Whole-spec delivery).
-- For an individual ticket PR, add `Closes #<spec>` only if the ticket is its spec's
-  last open sub-issue.
-- If a spec remains open once all its tickets are done, the Planner closes it
-  (`issue-tracker.md`, Sub-issues and blocking).
-
-There is no spec-level acceptance.
-
-## Takeover
-
-A new Builder session may take over an open PR. The ticket, the PR and their comments are
-the whole handoff: assign yourself, check the PR's branch out in your own worktree, and
-continue from the step the PR has reached.
-
-The taking-over Builder adds its own mark to the evidence comment and keeps the earlier
-ones (`review.md`, Session marks). When an earlier Builder that pushed left no mark, it
-asks habit and records the answer with `(as habit said)`.
-
-## Pure reverts
-
-- A pure revert exactly undoes one merged PR's squash commit on the default branch. Build
-  it with `git revert` of that commit on a fresh branch, and name the commit's full SHA in
-  the body's `Reverts:` line, where the PR template's comment says.
-- The gate confirms a pure revert only when the commit landed under governance, its parent
-  holding the governance record, the revert's recomputed tree equals yours, and GitHub shows
-  a PR merged into the default branch whose squash commit it is. Once confirmed, it takes the
-  low path, even on sensitive paths. When GitHub shows no such PR or can't be read, the revert
-  is unconfirmed and tiered as usual; that alone never fails the gate.
-- A revert follows the same issue rules as any other change.
-- A revert without a `Reverts:` line: open a miss record for the reverted PR when you open
-  yours.
-
-## Outside PRs
-
-A PR by anyone but the repository owner or the agent account fails the governance gate.
-When habit dispatches you to re-land one, rebuild the change on your own branch with its
-author credited as co-author, at medium or higher, and once your PR is open, close the
-original with a link to it.
 
 ## Skills this role relies on
 
