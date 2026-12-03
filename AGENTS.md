@@ -55,15 +55,15 @@ Observations cover only the tested prefixed messages.
   repository trusted; run no cloud tasks. Each poll waits at most 5 minutes. For a Codex Desktop Local Builder or Reviewer waiting on a PR, use the installed
   `wait-on-pr` skill when available; if unavailable, poll within that limit or stop and say
   what the session is waiting for.
-- **Antigravity app**: a conversation in a two-folder project: the checkout and its
-  persistent sibling worktree directory, named for the checkout, in Local Checkout mode under
-  habit's Auto preset; never New Worktree mode or remote projects. Builders' worktrees and
-  Reviewers' temporary ones go there. The start instruction is the first message; skills use
-  `/name`. One paste is unverified. No-history subagents are `research`,
-  or `self` when one must run commands. No whole-spec delivery, teamwork, swarm or remote
-  agents; the generator never runs there; the Antigravity CLI is unsupported. Waiting is
-  unverified: stop and say what you wait for. Without machine rules against `ghm` or
-  Actions-secret writes, those limits rest on instructions.
+- **Antigravity app**: Local Checkout, habit's Auto preset, two folders: the checkout and its
+  persistent sibling worktree directory, named for the checkout. Builder and temporary Reviewer
+  worktrees go there. No New Worktree mode or remote projects.
+  Send the start block first. Typing `/` then pasting
+  once is verified in a fresh chat. With habit's whole-spec approval, use
+  [`implement-spec`](docs/agents/builder.md#whole-spec-delivery).
+  No-history subagents: `research`, or `self` for commands. No generator, Antigravity CLI,
+  Dynamic Workflows, Swarm, Teamwork or remote agents. Waiting is unverified: stop and say
+  what you wait for. Without machine rules, instructions alone limit `ghm` and Actions-secret writes.
 
 ## Flow at a glance
 
@@ -82,7 +82,7 @@ tickets); reviews run; habit reads Merge summary and uses its pinned merge comma
 - **Builder**: one ticket or approved whole-spec delivery per fresh session, branch and PR,
   except `issue-tracker.md`'s Results-comment delivery. Ticket edits need habit's recorded agreement.
 - **Reviewer**: high, or medium as a bot substitute or when required alongside a bot
-  (`review.md`, Review bots). Separate context. No pushes or PR, ticket or label edits.
+  (`review-bots.md`). Separate context. No pushes or PR, ticket or label edits.
 
 ## Talking to habit and to other agents
 
@@ -162,7 +162,7 @@ Highest tier in the change wins.
 ### Findings
 
 - **Important** blocks the merge while open:
-  - a review bot's Important finding (`review.md`, Review bots);
+  - a review bot's Important finding (`review-bots.md`);
   - a security review's HIGH or MEDIUM;
   - a declared tier below what the change warrants;
   - any review or authorization exception broader than its narrowest statement (`review.md`, Exceptions);
@@ -189,10 +189,12 @@ Name each finding's bug class so Builder fixes every instance. At most three Nit
 | --- | --- |
 | Planner: specs, tickets, misses, dispatch plans | `docs/agents/planner.md` |
 | Builder | `docs/agents/builder.md` |
+| After merge, product smoke | `docs/agents/after-merge.md` |
 | Retro | `docs/agents/class-retro.md` |
 | Messages, handoffs | `docs/agents/handoff.md` |
 | Reviewer | `docs/agents/reviewer.md` |
 | Review process | `docs/agents/review.md` |
+| Review bots | `docs/agents/review-bots.md` |
 | Merge summary | `docs/agents/merge-summary.md` |
 | Tracker, claims, miss records | `docs/agents/issue-tracker.md` |
 | Labels | `docs/agents/triage-labels.md` |
