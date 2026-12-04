@@ -20,7 +20,7 @@ There is no build step. `scripts/release.sh <version>` tags the current commit a
 | --- | --- | --- | --- | --- |
 | `ci` (`.github/workflows/ci.yml`) | `test` | `pull_request` | none | yes |
 
-- `test` runs `python3 -m unittest discover -s tests -v` on the PR head (on `ubuntu-24.04`), covering the Test command above.
+- `test` runs `python3 -m unittest discover -s tests -v` on the PR's merge ref, the PR head merged into `main` (on `ubuntu-24.04`), covering the Test command above.
 - No workflow builds or tests the default branch after merge, so there is no default-branch product CI; product smoke on a squash commit is the Test command run locally.
 - The governance workflows (`governance-gate`, `merge-watch`) are governance audits, not product checks.
 
