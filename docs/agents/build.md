@@ -1,0 +1,33 @@
+# Build and verification
+
+Initialize records what the generator ran. Maintain this repository-owned file by PR (medium floor under `docs/agents/`). Builder runs and checks these procedures. Planner uses them for ticket Verification.
+
+## Commands
+
+<!-- For product smoke and the first runnable product, follow [Product smoke](after-merge.md#product-smoke). -->
+
+There is no build step and no dependency to install: the code and tests use Python 3's standard library only, offline, with no services or credentials.
+
+| Purpose | Command |
+| --- | --- |
+| Test (also the local product smoke) | `python3 -m unittest discover -s tests -v` |
+
+Initialize ran the test command at `f23966fbaf35f43356d4deb06c35a49d0624838f` with Python 3.9.6: it worked, 3 tests OK.
+
+`scripts/release.sh <version>` creates an annotated `v<version>` tag on the current commit and pushes it to `origin`. It publishes, so it is habit's step after a release PR merges; no agent runs it, and Initialize did not.
+
+## CI
+
+| Workflow | Job | Triggers | Path filters | Required check |
+| --- | --- | --- | --- | --- |
+| `ci` (`.github/workflows/ci.yml`) | `test` | `pull_request` | none | yes, `test` |
+| `governance-gate` (generator-owned) | `governance-gate` | `pull_request_target` (opened, edited, synchronize, reopened) to `main` | none | yes, through the Gate ruleset |
+| `merge-watch` (generator-owned) | `merge-watch` | `push` to `main`; `workflow_run` completed on `main` | none | no |
+
+The required check `test` runs `python3 -m unittest discover -s tests -v` on the PR head; the same command in Verification covers it. No product CI runs on the default branch, so product smoke after merge is the local test command on the squash commit.
+
+## Actions secrets
+
+CI uses no Actions secret.
+
+For the owner action follow `AGENTS.md`, Secrets. Use the ticket fields from `planner.md`, Tickets.
