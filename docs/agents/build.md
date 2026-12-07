@@ -22,7 +22,7 @@ Results at Initialize (ticket #334), at `439974fe89fe76aa5cba94ad990021019d05e6e
 | `.github/workflows/governance-gate.yml` (`governance-gate`) | `governance-gate` | `pull_request_target` (opened, edited, synchronize, reopened) to `main` | none | yes, through the `Gate` ruleset once habit runs the owner script |
 | `.github/workflows/merge-watch.yml` (`merge-watch`) | `merge-watch` | `push` to `main`; `workflow_run` completed | none | no (governance audit, not product CI) |
 
-The required check `test` runs `python3 -m unittest discover -s tests -v` on the PR head, the same as the Verification command above. No workflow runs product checks on pushes to `main`, so there is no default-branch product CI; product smoke on a squash commit is the local unit-test run above.
+The required check `test` runs `python3 -m unittest discover -s tests -v`, the same as the Verification command above, but on GitHub's temporary merge commit of the PR head into the base (`actions/checkout` on a `pull_request` event checks out `refs/pull/<n>/merge`), not on the PR head itself. So `test` covers no Verification command on the exact PR head: Builder and Reviewer run `python3 -m unittest discover -s tests -v` locally on the pinned head. No workflow runs product checks on pushes to `main`, so there is no default-branch product CI; product smoke on a squash commit is the local unit-test run above.
 
 ## Actions secrets
 
