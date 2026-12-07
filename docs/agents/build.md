@@ -18,7 +18,7 @@ Results at Initialize (ticket #334), at `439974fe89fe76aa5cba94ad990021019d05e6e
 
 | Workflow | Job (check name) | Trigger | Path filters | Required |
 | --- | --- | --- | --- | --- |
-| `.github/workflows/ci.yml` (`ci`) | `test` | `pull_request` | none | yes |
+| `.github/workflows/ci.yml` (`ci`) | `test` | `pull_request` | none | yes, through the `Gate` ruleset once habit runs the owner script |
 | `.github/workflows/governance-gate.yml` (`governance-gate`) | `governance-gate` | `pull_request_target` (opened, edited, synchronize, reopened) to `main` | none | yes, through the `Gate` ruleset once habit runs the owner script |
 | `.github/workflows/merge-watch.yml` (`merge-watch`) | `merge-watch` | `push` to `main`; `workflow_run` completed | none | no (governance audit, not product CI) |
 
