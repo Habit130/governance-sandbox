@@ -14,7 +14,7 @@ Observed at Initialize on `4abf45a`: works, 3 tests OK. There is no build step a
 
 ## CI
 
-- `ci` (`.github/workflows/ci.yml`): job `test`, triggered on every `pull_request` with no path filter; runs `python3 -m unittest discover -s tests -v`. It is the required check `test` and covers that Verification command on the PR head. It does not run on default-branch pushes, so there is no default-branch product CI.
+- `ci` (`.github/workflows/ci.yml`): job `test`, triggered on every `pull_request` with no path filter; runs `python3 -m unittest discover -s tests -v`. It is the required check `test`. Its checkout is GitHub's merge ref, the PR head merged into the current base, not the PR head itself; its log names that merge commit. So it does not cover the Verification command on the pinned head: run `python3 -m unittest discover -s tests -v` locally on the exact head. It does not run on default-branch pushes, so there is no default-branch product CI.
 - `governance-gate` and `merge-watch` are generator-written governance workflows, not product checks.
 
 ## Actions secrets
