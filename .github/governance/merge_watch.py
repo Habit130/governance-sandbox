@@ -715,6 +715,7 @@ class MergeFacts:
         if (answer.get("errors") or not isinstance(comment, dict) or comment.get("id") != node
                 or not isinstance(comment.get("repository"), dict)
                 or comment["repository"].get("nameWithOwner") != self.repository
+                or not isinstance(comment.get("body"), str) or not isinstance(row.get("body"), str)
                 or comment.get("body") != row.get("body")
                 or timestamp(comment.get("createdAt")) != timestamp(row.get("created_at"))):
             return False
@@ -740,7 +741,9 @@ class MergeFacts:
         if (answer.get("errors") or not isinstance(review, dict) or review.get("id") != node
                 or not isinstance(review.get("repository"), dict)
                 or review["repository"].get("nameWithOwner") != self.repository
+                or not isinstance(review.get("body"), str) or not isinstance(row.get("body"), str)
                 or review.get("body") != row.get("body")
+                or review.get("state") != row.get("state")
                 or timestamp(review.get("submittedAt")) != timestamp(row.get("submitted_at"))):
             return False
         edited = review.get("lastEditedAt", UNKNOWN)
